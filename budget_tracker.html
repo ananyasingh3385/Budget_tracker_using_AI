@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Budget Tracker - Ananya Singh</title>
+    <!-- Import TailwindCSS for modern styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for responsiveness and uniqueness */
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #333; min-height: 100vh; }
+        .hero { background: rgba(255,255,255,0.9); border-radius: 10px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; border: 1px solid #ddd; }
+        th { background-color: #f2f2f2; }
+        /* Simple animation */
+        .fade-in { animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        /* Responsive adjustments */
+        @media (max-width: 768px) { .hero { margin: 10px; padding: 15px; } table { font-size: 14px; } }
+    </style>
+</head>
+<body>
+    <div class="container mx-auto p-5" style="outline: rgb(0, 0, 0) dotted 3px; outline-offset: 1px;">
+        <header class="hero text-center p-6 mb-6">
+            <h1 class="text-3xl font-bold text-indigo-600 mb-2">Welcome To Budget Tracker Using AI!</h1>
+            <p class="text-lg">Track your budget smartly with AI-powered insights in INR (Indian Rupee). Add your income and expenses below.</p>
+        </header>
+
+        <section class="hero p-6 mb-6">
+            <h2 class="text-2xl font-semibold mb-4">Add Transaction</h2>
+            <form id="transaction-form" class="flex flex-wrap gap-4 items-end">
+                <div class="flex-1 min-w-0">
+                    <label for="type" class="block text-sm font-medium">Type</label>
+                    <select id="type" class="w-full p-2 border rounded" required="">
+                        <option value="income">Income</option>
+                        <option value="expense">Expense</option>
+                    </select>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <label for="amount" class="block text-sm font-medium">Amount (INR)</label>
+                    <input type="number" id="amount" class="w-full p-2 border rounded" placeholder="e.g., 1000" required="">
+                </div>
+                <div class="flex-1 min-w-0">
+                    <label for="category" class="block text-sm font-medium">Category</label>
+                    <select id="category" class="w-full p-2 border rounded" required="">
+                        <option value="salary">Salary</option>
+                        <option value="food">Food</option>
+                        <option value="transport">Transport</option>
+                        <option value="entertainment">Entertainment</option>
+                        <option value="utilities">Utilities</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <label for="date" class="block text-sm font-medium">Date</label>
+                    <input type="date" id="date" class="w-full p-2 border rounded" required="">
+                </div>
+                <button type="submit" class="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700 transition">Add Transaction</button>
+            </form>
+            <button id="export-btn" class="mt-4 bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 transition">Export Data</button>
+        </section>
+
+        <section class="hero p-6 mb-6">
+            <h2 class="text-2xl font-semibold mb-4">Budget Summary</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-green-100 p-4 rounded">
+                    <h3 class="text-lg font-bold">Total Income</h3>
+                    <p id="total-income" class="text-2xl">₹50000.00</p>
+                </div>
+                <div class="bg-red-100 p-4 rounded">
+                    <h3 class="text-lg font-bold">Total Expenses</h3>
+                    <p id="total-expenses" class="text-2xl">₹8427.00</p>
+                </div>
+                <div class="bg-blue-100 p-4 rounded">
+                    <h3 class="text-lg font-bold">Balance</h3>
+                    <p id="balance" class="text-2xl">₹41573.00</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="hero p-6 mb-6">
+            <h2 class="text-2xl font-semibold mb-4">Transaction History</h2>
+            <table id="transaction-table" class="fade-in">
+                <thead>
+                    <tr>
+                        <th>Type</th>
+                        <th>Amount</th>
+                        <th>Category</th>
+                        <th>Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="transaction-list"><tr>
+                    <td>income</td>
+                    <td>₹50000.00</td>
+                    <td>salary</td>
+                    <td>2023-10-01</td>
+                    <td><button onclick="deleteTransaction(0)" class="text-red-600 hover:text-red-800">Delete</button></td>
+                </tr><tr>
+                    <td>expense</td>
+                    <td>₹200.00</td>
+                    <td>food</td>
+                    <td>2023-10-02</td>
+                    <td><button onclick="deleteTransaction(1)" class="text-red-600 hover:text-red-800">Delete</button></td>
+                </tr><tr>
+                    <td>expense</td>
+                    <td>₹1570.00</td>
+                    <td>transport</td>
+                    <td>2023-10-03</td>
+                    <td><button onclick="deleteTransaction(2)" class="text-red-600 hover:text-red-800">Delete</button></td>
+                </tr><tr>
+                    <td>expense</td>
+                    <td>₹6657.00</td>
+                    <td>utilities</td>
+                    <td>2023-10-04</td>
+                    <td><button onclick="deleteTransaction(3)" class="text-red-600 hover:text-red-800">Delete</button></td>
+                </tr></tbody>
+            </table>
+        </section>
+
+        <section id="ai-tip" class="hero p-6 hidden fade-in">
+            <h2 class="text-2xl font-semibold mb-4">AI Insight</h2>
+            <p id="ai-message">Based on your transactions, here's a tip to manage your budget better!</p>
+        </section>
+    </div>
+
+    <footer class="text-center p-4 bg-white bg-opacity-90 mt-6 text-gray-600 hero">
+        &copy; 2024 Ananya Singh. All rights reserved.
+    </footer>
+
+    <script>
+        // JavaScript for functionality: calculations, storage, AI-like tip, date sorting, export
+        let transactions = JSON.parse(localStorage.getItem('transactions')) || [
+            { type: 'income', amount: 50000, category: 'salary', date: '2023-10-01' },
+            { type: 'expense', amount: 200, category: 'food', date: '2023-10-02' },
+            { type: 'expense', amount: 1570, category: 'transport', date: '2023-10-03' },
+            { type: 'expense', amount: 6657, category: 'utilities', date: '2023-10-04' }
+        ]; // Initiate with sample data for demo
+        let totalIncome = 0;
+        let totalExpenses = 0;
+
+        const form = document.getElementById('transaction-form');
+        const totalIncomeEl = document.getElementById('total-income');
+        const totalExpensesEl = document.getElementById('total-expenses');
+        const balanceEl = document.getElementById('balance');
+        const transactionList = document.getElementById('transaction-list');
+        const aiTip = document.getElementById('ai-tip');
+        const aiMessage = document.getElementById('ai-message');
+        const exportBtn = document.getElementById('export-btn');
+
+        function updateSummary() {
+            totalIncome = transactions.filter(t => t.type === 'income').reduce((sum, t) => sum + parseFloat(t.amount), 0);
+            totalExpenses = transactions.filter(t => t.type === 'expense').reduce((sum, t) => sum + parseFloat(t.amount), 0);
+            const balance = totalIncome - totalExpenses;
+            totalIncomeEl.textContent = `₹${totalIncome.toFixed(2)}`;
+            totalExpensesEl.textContent = `₹${totalExpenses.toFixed(2)}`;
+            balanceEl.textContent = `₹${balance.toFixed(2)}`;
+        }
+
+        function renderTransactions() {
+            // Sort by date descending
+            transactions.sort((a, b) => new Date(b.date) - new Date(a.date));
+            transactionList.innerHTML = '';
+            transactions.forEach((transaction, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${transaction.type}</td>
+                    <td>₹${parseFloat(transaction.amount).toFixed(2)}</td>
+                    <td>${transaction.category}</td>
+                    <td>${transaction.date}</td>
+                    <td><button onclick="deleteTransaction(${index})" class="text-red-600 hover:text-red-800">Delete</button></td>
+                `;
+                transactionList.appendChild(row);
+            });
+            updateSummary();
+        }
+
+        function aiInsight() {
+            const expenseCategories = transactions.filter(t => t.type === 'expense').map(t => ({ category: t.category, amount: parseFloat(t.amount) }));
+            let maxCategory = {};
+            if (expenseCategories.length > 0) {
+                const grouped = expenseCategories.reduce((acc, curr) => {
+                    acc[curr.category] = (acc[curr.category] || 0) + curr.amount;
+                    return acc;
+                }, {});
+                const maxCatName = Object.keys(grouped).reduce((a, b) => grouped[a] > grouped[b] ? a : b);
+                maxCategory = { name: maxCatName, amount: grouped[maxCatName] };
+            }
+            if (totalExpenses > totalIncome * 0.7 && maxCategory.name) {
+                aiMessage.textContent = `You're spending a lot on ${maxCategory.name} (₹${maxCategory.amount.toFixed(2)}). Consider reducing it to save more!`;
+                aiTip.classList.remove('hidden');
+            } else {
+                aiTip.classList.add('hidden');
+            }
+        }
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const type = document.getElementById('type').value;
+            const amount = document.getElementById('amount').value;
+            const category = document.getElementById('category').value;
+            const date = document.getElementById('date').value;
+            if (amount > 0 && date) {
+                transactions.push({ type, amount, category, date });
+                localStorage.setItem('transactions', JSON.stringify(transactions));
+                renderTransactions();
+                aiInsight();
+                form.reset();
+            }
+        });
+
+        function deleteTransaction(index) {
+            transactions.splice(index, 1);
+            localStorage.setItem('transactions', JSON.stringify(transactions));
+            renderTransactions();
+            aiInsight();
+        }
+
+        exportBtn.addEventListener('click', () => {
+            const dataStr = JSON.stringify(transactions, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            const url = URL.createObjectURL(dataBlob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'budget-data.json';
+            a.click();
+        });
+
+        // Initial render
+        renderTransactions();
+        updateSummary();
+        aiInsight();
+    </script>
+</body>
+</html>
+</content>
+</create_file>
